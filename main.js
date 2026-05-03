@@ -1,3 +1,21 @@
+// Theme logic
+const body = document.body;
+const themeToggle = document.getElementById('theme-toggle');
+
+// Initialize theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+body.setAttribute('data-theme', savedTheme);
+
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        body.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+    });
+}
+
+// Calculation logic
 const initialInvestment = document.getElementById('initial-investment');
 const annualReturn = document.getElementById('annual-return');
 const investmentPeriod = document.getElementById('investment-period');
@@ -14,20 +32,22 @@ calculateBtn.addEventListener('click', () => {
         return;
     }
 
-    const dailyRate = Math.pow((1 + annualRate), 1 / 365) - 1;
+    // Use simple daily rate for daily compounding visualization
+    const dailyRate = annualRate / 365;
 
     let table = `
         <h3>계산 결과</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>일자</th>
-                    <th>일일 수익</th>
-                    <th>누적 수익</th>
-                    <th>수익률 (%)</th>
-                </tr>
-            </thead>
-            <tbody>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>일자</th>
+                        <th>일일 수익</th>
+                        <th>누적 수익</th>
+                        <th>수익률 (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
     `;
 
     let currentValue = p;
@@ -41,18 +61,19 @@ calculateBtn.addEventListener('click', () => {
 
         table += `
             <tr>
-                <td>${i}</td>
-                <td>${interest.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}원</td>
-                <td>${totalInterest.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}원</td>
+                <td>${i}일차</td>
+                <td>${Math.round(interest).toLocaleString('ko-KR')}원</td>
+                <td>${Math.round(totalInterest).toLocaleString('ko-KR')}원</td>
                 <td>${rateOfReturn.toFixed(2)}%</td>
             </tr>
         `;
     }
 
     table += `
-            </tbody>
-        </table>
-        <h4>최종 자산: ${currentValue.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}원</h4>
+                </tbody>
+            </table>
+        </div>
+        <h4>최종 자산: ${Math.round(currentValue).toLocaleString('ko-KR')}원</h4>
     `;
 
     resultDiv.innerHTML = table;
